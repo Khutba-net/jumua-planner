@@ -57,12 +57,17 @@ export async function POST(req: NextRequest) {
       [organizationId || userId]
     );
 
+    const priceObj = await stripe.prices.retrieve(priceId);
+    const productId = typeof priceObj.product === "string" ? priceObj.product : priceObj.product.id;
+    const product = await stripe.products.retrieve(productId);
+    if (!product.tax_code) {
+      await stripe.products.update(productId, { tax_code: "txcd_10103001" });
+    }
+
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
       mode: "subscription",
       line_items: [{ price: priceId, quantity: 1 }],
-      // @ts-expect-error managed_payments not yet in types
-      managed_payments: { enabled: false },
       subscription_data: {
         ...(!hadPriorSub ? { trial_period_days: 14 } : {}),
         metadata,
