@@ -1,20 +1,27 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getUserId } from "@/lib/auth";
 import { handleApiError } from "@/lib/api-utils";
-import { query, queryOne } from "@/lib/db";
-import { stripe, getOrCreateCustomer, getOrCreateOrgCustomer, PLANS, PlanId } from "@/lib/stripe";
+import { queryOne } from "@/lib/db";
+import { stripe, getOrCreateCustomer, getOrCreateOrgCustomer, PLANS, PlanId, BillingInterval } from "@/lib/stripe";
 import { getOrgContext } from "@/lib/org-context";
 
 export async function POST(req: NextRequest) {
   try {
     const userId = await getUserId({ skipSubscriptionCheck: true });
-    const { plan } = (await req.json()) as { plan: string };
+    const { plan, billing = "monthly" } = (await req.json()) as { plan: string; billing?: string };
 
     if (!plan || !(plan in PLANS)) {
       return NextResponse.json({ error: "Invalid plan" }, { status: 400 });
     }
 
     const planId = plan as PlanId;
+    const interval: BillingInterval = billing === "yearly" ? "yearly" : "monthly";
+    const priceId = interval === "yearly" ? PLANS[planId].yearlyPriceId : PLANS[planId].monthlyPriceId;
+
+    if (!priceId) {
+      return NextResponse.json({ error: "Price not available" }, { status: 400 });
+    }
+
     const user = await queryOne<{ email: string; name: string }>(
       "SELECT email, name FROM users WHERE id = $1",
       [userId]
@@ -40,7 +47,7 @@ export async function POST(req: NextRequest) {
 
     const origin = req.headers.get("origin") || process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3100";
 
-    const metadata: Record<string, string> = { userId, plan: planId };
+    const metadata: Record<string, string> = { userId, plan: planId, billing: interval };
     if (organizationId) metadata.organizationId = organizationId;
 
     const hadPriorSub = await queryOne(
@@ -53,17 +60,7 @@ export async function POST(req: NextRequest) {
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
       mode: "subscription",
-      line_items: [
-        {
-          price_data: {
-            currency: "usd",
-            product_data: { name: PLANS[planId].name, tax_code: "txcd_10103001" },
-            unit_amount: PLANS[planId].monthlyPrice,
-            recurring: { interval: "month" },
-          },
-          quantity: 1,
-        },
-      ],
+      line_items: [{ price: priceId, quantity: 1 }],
       subscription_data: {
         ...(!hadPriorSub ? { trial_period_days: 14 } : {}),
         metadata,

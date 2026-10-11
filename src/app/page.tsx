@@ -670,7 +670,7 @@ export default function LandingPage() {
                 <li className="flex gap-2"><span className="text-ink/30">—</span>{c.indF3}</li>
                 <li className="flex gap-2"><span className="text-ink/30">—</span>{c.indF4}</li>
               </ul>
-              <Link href="/auth/signup" className="w-full py-3 rounded-full border border-ink/15 text-ink font-semibold hover:border-ink/30 transition-all text-center text-sm">{c.getStarted}</Link>
+              <Link href={`/auth/signup?plan=individual&billing=${term === 1 ? "yearly" : "monthly"}`} className="w-full py-3 rounded-full border border-ink/15 text-ink font-semibold hover:border-ink/30 transition-all text-center text-sm">{c.getStarted}</Link>
             </div>
             {/* Organization */}
             <div className="bg-secondary text-white p-8 md:p-10 flex flex-col relative">
@@ -691,7 +691,7 @@ export default function LandingPage() {
                 <li className="flex gap-2"><span className="text-white/30">—</span>{c.orgF3}</li>
                 <li className="flex gap-2"><span className="text-white/30">—</span>{c.orgF4}</li>
               </ul>
-              <Link href="/auth/signup" className="w-full py-3 rounded-full bg-accent-gold text-secondary font-semibold hover:bg-accent-gold/90 transition-all text-center text-sm">{c.getStarted}</Link>
+              <Link href={`/auth/signup?plan=organization&billing=${term === 1 ? "yearly" : "monthly"}`} className="w-full py-3 rounded-full bg-accent-gold text-secondary font-semibold hover:bg-accent-gold/90 transition-all text-center text-sm">{c.getStarted}</Link>
             </div>
             {/* Institution */}
             <div className="bg-surface p-8 md:p-10 flex flex-col">

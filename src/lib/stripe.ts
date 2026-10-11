@@ -25,19 +25,27 @@ export const PLANS = {
   individual: {
     name: "Individual",
     monthlyPrice: 1000,
-    lookup: "individual_monthly",
+    yearlyPrice: 10800,
+    monthlyPriceId: "price_1UG59fPSlDhXqOoFlRUF123v",
+    yearlyPriceId: "price_1UPU03PS1DhXqOoFnrKJqk70",
   },
   organization: {
     name: "Organization",
     monthlyPrice: 5000,
-    lookup: "org_monthly",
+    yearlyPrice: 54000,
+    monthlyPriceId: "price_1UG5BAPS1DhXqOoFI2WozueP",
+    yearlyPriceId: "price_1UPUPgPS1DhXqOoFmkLvauez",
   },
   institution: {
     name: "Institution",
     monthlyPrice: 10000,
-    lookup: "institution_monthly",
+    yearlyPrice: 108000,
+    monthlyPriceId: "",
+    yearlyPriceId: "",
   },
 } as const;
+
+export type BillingInterval = "monthly" | "yearly";
 
 export type PlanId = keyof typeof PLANS;
 

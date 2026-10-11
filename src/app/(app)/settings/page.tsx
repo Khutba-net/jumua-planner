@@ -140,6 +140,7 @@ export default function SettingsPage() {
   } | null>(null);
   const [subLoading, setSubLoading] = useState(true);
   const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
+  const [billingInterval, setBillingInterval] = useState<"monthly" | "yearly">("monthly");
   const [portalLoading, setPortalLoading] = useState(false);
   const [showContactModal, setShowContactModal] = useState(false);
   const [contactForm, setContactForm] = useState({ name: "", email: "", orgName: "", mosqueCount: "", message: "" });
@@ -174,7 +175,7 @@ export default function SettingsPage() {
       const res = await fetch("/api/stripe/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan }),
+        body: JSON.stringify({ plan, billing: billingInterval }),
       });
       const data = await res.json();
       if (data.url) window.location.href = data.url;
@@ -837,10 +838,29 @@ export default function SettingsPage() {
                   </p>
                 </div>
 
+                <div className="flex justify-center mb-6">
+                  <div className="inline-flex gap-px bg-line/40 rounded-full overflow-hidden border border-line/40">
+                    <button
+                      onClick={() => setBillingInterval("monthly")}
+                      className={`px-5 py-2 text-sm font-bold transition-all ${billingInterval === "monthly" ? "bg-primary text-white" : "bg-surface text-ink/60 hover:bg-surface/80"}`}
+                    >
+                      {isAr ? "شهري" : "Monthly"}
+                    </button>
+                    <button
+                      onClick={() => setBillingInterval("yearly")}
+                      className={`flex flex-col items-center gap-0.5 px-5 py-2 text-sm font-bold transition-all ${billingInterval === "yearly" ? "bg-primary text-white" : "bg-surface text-ink/60 hover:bg-surface/80"}`}
+                    >
+                      <span>{isAr ? "سنوي" : "Yearly"}</span>
+                      <span className={`text-[10px] ${billingInterval === "yearly" ? "text-accent-gold" : "text-primary/60"}`}>{isAr ? "وفّر 10%" : "Save 10%"}</span>
+                    </button>
+                  </div>
+                </div>
+
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="border border-line p-5">
                     <p className="text-xs font-bold text-mute tracking-[1.5px] uppercase mb-1">{isAr ? "فردي" : "Individual"}</p>
-                    <p className="text-2xl font-bold text-ink mb-1">$10<span className="text-sm font-normal text-mute">/mo</span></p>
+                    <p className="text-2xl font-bold text-ink mb-1">${billingInterval === "yearly" ? "9" : "10"}<span className="text-sm font-normal text-mute">/mo</span></p>
+                    {billingInterval === "yearly" && <p className="text-xs text-primary mb-1">{isAr ? "$108 تُدفع سنوياً" : "$108 billed yearly"}</p>}
                     <p className="text-xs text-mute mb-4">{isAr ? "للخطيب الفرد" : "For solo khatibs"}</p>
                     <ul className="space-y-1.5 mb-5">
                       <li className="flex items-center gap-2 text-xs text-ink"><span className="material-symbols-outlined text-primary text-sm">check</span> {isAr ? "تخطيط سنوي كامل" : "Full annual planning"}</li>
@@ -864,7 +884,8 @@ export default function SettingsPage() {
                       {isAr ? "للمساجد" : "For mosques"}
                     </div>
                     <p className="text-xs font-bold text-mute tracking-[1.5px] uppercase mb-1">{isAr ? "مؤسسة" : "Organization"}</p>
-                    <p className="text-2xl font-bold text-ink mb-1">$50<span className="text-sm font-normal text-mute">/mo</span></p>
+                    <p className="text-2xl font-bold text-ink mb-1">${billingInterval === "yearly" ? "45" : "50"}<span className="text-sm font-normal text-mute">/mo</span></p>
+                    {billingInterval === "yearly" && <p className="text-xs text-primary mb-1">{isAr ? "$540 تُدفع سنوياً" : "$540 billed yearly"}</p>}
                     <p className="text-xs text-mute mb-4">{isAr ? "لعدة خطباء" : "For multiple khatibs"}</p>
                     <ul className="space-y-1.5 mb-5">
                       <li className="flex items-center gap-2 text-xs text-ink"><span className="material-symbols-outlined text-primary text-sm">check</span> {isAr ? "كل ميزات الفردي" : "Everything in Individual"}</li>
