@@ -16,11 +16,8 @@ export async function POST(req: NextRequest) {
 
     const planId = plan as PlanId;
     const interval: BillingInterval = billing === "yearly" ? "yearly" : "monthly";
-    const priceId = interval === "yearly" ? PLANS[planId].yearlyPriceId : PLANS[planId].monthlyPriceId;
-
-    if (!priceId) {
-      return NextResponse.json({ error: "Price not available" }, { status: 400 });
-    }
+    const planConfig = PLANS[planId];
+    const unitAmount = interval === "yearly" ? planConfig.yearlyPrice : planConfig.monthlyPrice;
 
     const user = await queryOne<{ email: string; name: string }>(
       "SELECT email, name FROM users WHERE id = $1",
@@ -57,17 +54,20 @@ export async function POST(req: NextRequest) {
       [organizationId || userId]
     );
 
-    const priceObj = await stripe.prices.retrieve(priceId);
-    const productId = typeof priceObj.product === "string" ? priceObj.product : priceObj.product.id;
-    const product = await stripe.products.retrieve(productId);
-    if (!product.tax_code) {
-      await stripe.products.update(productId, { tax_code: "txcd_10103001" });
-    }
-
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
       mode: "subscription",
-      line_items: [{ price: priceId, quantity: 1 }],
+      line_items: [
+        {
+          price_data: {
+            currency: "cad",
+            product_data: { name: planConfig.name, tax_code: "txcd_10103001" },
+            unit_amount: unitAmount,
+            recurring: { interval: interval === "yearly" ? "year" : "month" },
+          },
+          quantity: 1,
+        },
+      ],
       subscription_data: {
         ...(!hadPriorSub ? { trial_period_days: 14 } : {}),
         metadata,
