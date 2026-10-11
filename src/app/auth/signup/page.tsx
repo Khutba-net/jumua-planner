@@ -56,6 +56,12 @@ export default function SignupPage() {
   useEffect(() => {
     const saved = localStorage.getItem("jp_lang");
     if (saved === "ar") setLang("ar");
+
+    const params = new URLSearchParams(window.location.search);
+    const plan = params.get("plan");
+    const billing = params.get("billing");
+    if (plan) localStorage.setItem("jp_pending_plan", plan);
+    if (billing) localStorage.setItem("jp_pending_billing", billing);
   }, []);
 
   const handleSignup = async (e: React.FormEvent) => {
