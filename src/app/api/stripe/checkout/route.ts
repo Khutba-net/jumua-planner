@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getUserId } from "@/lib/auth";
-import { handleApiError } from "@/lib/api-utils";
 import { queryOne } from "@/lib/db";
 import { stripe, getOrCreateCustomer, getOrCreateOrgCustomer, PLANS, PlanId, BillingInterval } from "@/lib/stripe";
 import { getOrgContext } from "@/lib/org-context";
@@ -61,7 +60,7 @@ export async function POST(req: NextRequest) {
         {
           price_data: {
             currency: "cad",
-            product_data: { name: planConfig.name, tax_code: "txcd_10103001" },
+            product_data: { name: planConfig.name },
             unit_amount: unitAmount,
             recurring: { interval: interval === "yearly" ? "year" : "month" },
           },
@@ -79,6 +78,8 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ url: session.url });
   } catch (e) {
-    return handleApiError(e);
+    console.error("[Checkout Error]", e);
+    const msg = e instanceof Error ? e.message : "Unknown error";
+    return NextResponse.json({ error: msg }, { status: 500 });
   }
 }
