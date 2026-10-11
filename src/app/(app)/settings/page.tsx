@@ -164,31 +164,18 @@ export default function SettingsPage() {
   useEffect(() => {
     fetch("/api/stripe/subscription")
       .then((r) => r.ok ? r.json() : { subscription: null })
-      .then((d) => {
-        setSubscription(d.subscription);
-        if (!d.subscription || d.subscription.status === "none") {
-          const pendingPlan = localStorage.getItem("jp_pending_plan");
-          const pendingBilling = localStorage.getItem("jp_pending_billing");
-          if (pendingPlan && (pendingPlan === "individual" || pendingPlan === "organization")) {
-            localStorage.removeItem("jp_pending_plan");
-            localStorage.removeItem("jp_pending_billing");
-            if (pendingBilling === "yearly") setBillingInterval("yearly");
-            setActiveSection("subscription");
-            setTimeout(() => handleCheckout(pendingPlan, pendingBilling === "yearly" ? "yearly" : "monthly"), 500);
-          }
-        }
-      })
+      .then((d) => setSubscription(d.subscription))
       .catch(() => {})
       .finally(() => setSubLoading(false));
   }, []);
 
-  async function handleCheckout(plan: string, billingOverride?: "monthly" | "yearly") {
+  async function handleCheckout(plan: string) {
     setCheckoutLoading(plan);
     try {
       const res = await fetch("/api/stripe/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan, billing: billingOverride || billingInterval }),
+        body: JSON.stringify({ plan, billing: billingInterval }),
       });
       const data = await res.json();
       if (data.url) window.location.href = data.url;
