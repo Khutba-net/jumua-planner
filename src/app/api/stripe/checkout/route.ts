@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getUserId } from "@/lib/auth";
-
+import { handleApiError } from "@/lib/api-utils";
 import { queryOne } from "@/lib/db";
 import { stripe, getOrCreateCustomer, getOrCreateOrgCustomer, PLANS, PlanId, BillingInterval } from "@/lib/stripe";
 import { getOrgContext } from "@/lib/org-context";
@@ -61,6 +61,8 @@ export async function POST(req: NextRequest) {
       customer: customerId,
       mode: "subscription",
       line_items: [{ price: priceId, quantity: 1 }],
+      // @ts-expect-error managed_payments not yet in types
+      managed_payments: { enabled: false },
       subscription_data: {
         ...(!hadPriorSub ? { trial_period_days: 14 } : {}),
         metadata,
@@ -72,8 +74,6 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ url: session.url });
   } catch (e) {
-    console.error("[Checkout Error]", e);
-    const msg = e instanceof Error ? e.message : "Unknown error";
-    return NextResponse.json({ error: msg }, { status: 500 });
+    return handleApiError(e);
   }
 }
