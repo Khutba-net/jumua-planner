@@ -71,6 +71,44 @@ export default function AdminPage() {
     billing_status: "none",
   });
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState<string | null>(null);
+
+  const handleDeleteUser = async (userId: string, email: string) => {
+    if (!confirm(`Delete user ${email}? This will remove all their data and cannot be undone.`)) return;
+    setDeleting(userId);
+    try {
+      const r = await fetch(`/api/admin/users/${userId}`, { method: "DELETE" });
+      if (r.ok) {
+        const s = await fetch("/api/admin/stats").then((r) => r.json());
+        setStats(s);
+        const i = await fetch("/api/admin/institutions").then((r) => r.ok ? r.json() : null);
+        if (i) setInstitutions(i.institutions || []);
+      } else {
+        const d = await r.json();
+        alert(d.error || "Failed to delete user");
+      }
+    } catch { alert("Failed to delete user"); }
+    setDeleting(null);
+  };
+
+  const handleDeleteOrg = async (orgId: string, name: string) => {
+    if (!confirm(`Delete organization "${name}"? All mosques, members, and billing data will be removed. Member accounts will be converted to individual. This cannot be undone.`)) return;
+    setDeleting(orgId);
+    try {
+      const r = await fetch(`/api/admin/institutions/${orgId}`, { method: "DELETE" });
+      if (r.ok) {
+        setSelected(null);
+        const i = await fetch("/api/admin/institutions").then((r) => r.ok ? r.json() : null);
+        if (i) setInstitutions(i.institutions || []);
+        const s = await fetch("/api/admin/stats").then((r) => r.json());
+        setStats(s);
+      } else {
+        const d = await r.json();
+        alert(d.error || "Failed to delete organization");
+      }
+    } catch { alert("Failed to delete organization"); }
+    setDeleting(null);
+  };
 
   useEffect(() => {
     Promise.all([
@@ -320,7 +358,8 @@ export default function AdminPage() {
                     <th className="text-left py-2 pr-4 text-xs font-bold text-mute">Email</th>
                     <th className="text-left py-2 pr-4 text-xs font-bold text-mute">Plan</th>
                     <th className="text-left py-2 pr-4 text-xs font-bold text-mute">Role</th>
-                    <th className="text-left py-2 text-xs font-bold text-mute">Joined</th>
+                    <th className="text-left py-2 pr-4 text-xs font-bold text-mute">Joined</th>
+                    <th className="text-right py-2 text-xs font-bold text-mute">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -339,7 +378,18 @@ export default function AdminPage() {
                         </span>
                       </td>
                       <td className="py-2.5 pr-4 text-mute capitalize">{u.role}</td>
-                      <td className="py-2.5 text-mute">{new Date(u.created_at).toLocaleDateString()}</td>
+                      <td className="py-2.5 pr-4 text-mute">{new Date(u.created_at).toLocaleDateString()}</td>
+                      <td className="py-2.5 text-right">
+                        {u.is_platform_admin !== 1 && (
+                          <button
+                            onClick={() => handleDeleteUser(u.id, u.email)}
+                            disabled={deleting === u.id}
+                            className="text-xs font-semibold text-red-500 hover:text-red-700 disabled:opacity-50"
+                          >
+                            {deleting === u.id ? "Deleting..." : "Delete"}
+                          </button>
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -422,12 +472,21 @@ export default function AdminPage() {
                       {selected.city}{selected.country ? `, ${selected.country}` : ""} · Created {new Date(selected.created_at).toLocaleDateString()}
                     </p>
                   </div>
-                  <button
-                    onClick={() => setEditing(!editing)}
-                    className="text-sm font-semibold text-primary hover:underline"
-                  >
-                    {editing ? "Cancel" : "Edit"}
-                  </button>
+                  <div className="flex items-center gap-3">
+                    <button
+                      onClick={() => setEditing(!editing)}
+                      className="text-sm font-semibold text-primary hover:underline"
+                    >
+                      {editing ? "Cancel" : "Edit"}
+                    </button>
+                    <button
+                      onClick={() => handleDeleteOrg(selected.id, selected.name)}
+                      disabled={deleting === selected.id}
+                      className="text-sm font-semibold text-red-500 hover:text-red-700 disabled:opacity-50"
+                    >
+                      {deleting === selected.id ? "Deleting..." : "Delete"}
+                    </button>
+                  </div>
                 </div>
 
                 {/* Quotas & Billing */}

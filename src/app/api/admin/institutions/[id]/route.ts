@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { queryOne, query, exec, cuid } from "@/lib/db";
+import { queryOne, query, exec, cuid, withTransaction } from "@/lib/db";
 import { requirePlatformAdmin } from "@/lib/admin";
 import { logger } from "@/lib/logger";
 import { stripe, getOrCreateOrgCustomer } from "@/lib/stripe";
@@ -197,4 +197,50 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   }
 
   return NextResponse.json({ error: "Unknown action" }, { status: 400 });
+}
+
+export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    await requirePlatformAdmin();
+  } catch {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  const { id } = await params;
+
+  const org = await queryOne<{ id: string; name: string }>(
+    "SELECT id, name FROM organizations WHERE id = $1",
+    [id]
+  );
+  if (!org) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+
+  await withTransaction(async (client) => {
+    const members = await client.query<{ user_id: string }>(
+      "SELECT user_id FROM org_members WHERE organization_id = $1",
+      [id]
+    );
+
+    await client.query("DELETE FROM friday_assignments WHERE organization_id = $1", [id]);
+    await client.query("DELETE FROM org_members WHERE organization_id = $1", [id]);
+    await client.query("DELETE FROM mosques WHERE organization_id = $1", [id]);
+    await client.query("DELETE FROM subscriptions WHERE organization_id = $1", [id]);
+    await client.query("DELETE FROM notifications WHERE user_id = ANY($1::text[])", [
+      members.rows.map((m) => m.user_id),
+    ]);
+
+    for (const m of members.rows) {
+      await client.query(
+        "UPDATE users SET organization_id = NULL, role = 'khatib', account_type = 'individual' WHERE id = $1 AND organization_id = $2",
+        [m.user_id, id]
+      );
+    }
+
+    await client.query("DELETE FROM organizations WHERE id = $1", [id]);
+  });
+
+  logger.info("Admin: deleted organization", { id, name: org.name });
+
+  return NextResponse.json({ ok: true });
 }
