@@ -1,9 +1,53 @@
 import { NextRequest, NextResponse } from "next/server";
-import { queryOne, withTransaction } from "@/lib/db";
+import { queryOne, exec, cuid, withTransaction } from "@/lib/db";
 import { requirePlatformAdmin } from "@/lib/admin";
 import { logger } from "@/lib/logger";
 
 export const dynamic = "force-dynamic";
+
+export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    await requirePlatformAdmin();
+  } catch {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  const { id } = await params;
+  const { action, days = 30 } = await req.json();
+
+  if (action !== "grant_demo") {
+    return NextResponse.json({ error: "Unknown action" }, { status: 400 });
+  }
+
+  const user = await queryOne<{ id: string; email: string; account_type: string; organization_id: string | null }>(
+    "SELECT id, email, account_type, organization_id FROM users WHERE id = $1",
+    [id]
+  );
+  if (!user) {
+    return NextResponse.json({ error: "User not found" }, { status: 404 });
+  }
+
+  const existingSub = await queryOne<{ id: string }>(
+    "SELECT id FROM subscriptions WHERE user_id = $1 AND organization_id IS NULL AND status IN ('active', 'trialing') LIMIT 1",
+    [id]
+  );
+  if (existingSub) {
+    return NextResponse.json({ error: "User already has an active subscription" }, { status: 400 });
+  }
+
+  const trialEnd = new Date();
+  trialEnd.setDate(trialEnd.getDate() + days);
+
+  await exec(
+    `INSERT INTO subscriptions (id, user_id, stripe_subscription_id, plan, status, current_period_start, current_period_end, trial_end, cancel_at_period_end)
+     VALUES ($1, $2, $3, $4, 'trialing', NOW(), $5, $5, 0)`,
+    [cuid(), id, `demo_${id}`, user.account_type || "individual", trialEnd.toISOString()]
+  );
+
+  logger.info("Admin: granted demo access", { userId: id, email: user.email, days });
+
+  return NextResponse.json({ ok: true, trialEnd: trialEnd.toISOString() });
+}
 
 export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {

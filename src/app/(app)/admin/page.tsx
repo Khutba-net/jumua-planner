@@ -110,6 +110,30 @@ export default function AdminPage() {
     setDeleting(null);
   };
 
+  const handleGrantDemo = async (userId: string, email: string) => {
+    const daysStr = prompt(`Grant demo access to ${email}. How many days?`, "30");
+    if (!daysStr) return;
+    const days = parseInt(daysStr);
+    if (isNaN(days) || days < 1 || days > 365) { alert("Enter a number between 1 and 365"); return; }
+    setDeleting(userId);
+    try {
+      const r = await fetch(`/api/admin/users/${userId}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "grant_demo", days }),
+      });
+      const d = await r.json();
+      if (r.ok) {
+        alert(`Demo access granted until ${new Date(d.trialEnd).toLocaleDateString()}`);
+        const s = await fetch("/api/admin/stats").then((r) => r.json());
+        setStats(s);
+      } else {
+        alert(d.error || "Failed to grant demo");
+      }
+    } catch { alert("Failed to grant demo"); }
+    setDeleting(null);
+  };
+
   useEffect(() => {
     Promise.all([
       fetch("/api/admin/stats").then((r) => {
@@ -381,13 +405,22 @@ export default function AdminPage() {
                       <td className="py-2.5 pr-4 text-mute">{new Date(u.created_at).toLocaleDateString()}</td>
                       <td className="py-2.5 text-right">
                         {u.is_platform_admin !== 1 && (
-                          <button
-                            onClick={() => handleDeleteUser(u.id, u.email)}
-                            disabled={deleting === u.id}
-                            className="text-xs font-semibold text-red-500 hover:text-red-700 disabled:opacity-50"
-                          >
-                            {deleting === u.id ? "Deleting..." : "Delete"}
-                          </button>
+                          <div className="flex items-center justify-end gap-3">
+                            <button
+                              onClick={() => handleGrantDemo(u.id, u.email)}
+                              disabled={deleting === u.id}
+                              className="text-xs font-semibold text-primary hover:text-secondary disabled:opacity-50"
+                            >
+                              Demo
+                            </button>
+                            <button
+                              onClick={() => handleDeleteUser(u.id, u.email)}
+                              disabled={deleting === u.id}
+                              className="text-xs font-semibold text-red-500 hover:text-red-700 disabled:opacity-50"
+                            >
+                              {deleting === u.id ? "..." : "Delete"}
+                            </button>
+                          </div>
                         )}
                       </td>
                     </tr>
