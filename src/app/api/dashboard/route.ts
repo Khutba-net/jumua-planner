@@ -308,5 +308,7 @@ export async function GET() {
     responseData.nextYearPrompt = { nextYear, hasThemes };
   }
 
-  return NextResponse.json(toJSON(responseData));
+  const res = NextResponse.json(toJSON(responseData));
+  res.headers.set("Cache-Control", "private, max-age=60");
+  return res;
 }

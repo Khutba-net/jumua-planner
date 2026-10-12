@@ -33,13 +33,11 @@ export const metadata: Metadata = {
     siteName: "Khutba",
     type: "website",
     locale: "en_US",
-    images: [{ url: "/logo.svg", width: 100, height: 100, alt: "Khutba logo" }],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "Khutba — Plan a Year of Khutbahs That Hold Together",
     description: "A planning and scheduling platform for Friday khatibs, mosques, and Islamic institutions.",
-    images: ["/logo.svg"],
   },
   icons: {
     icon: "/logo.svg",

@@ -153,8 +153,8 @@ function addSecurityHeaders(response: NextResponse, nonce: string): NextResponse
     [
       "default-src 'self'",
       `script-src 'self' 'nonce-${nonce}' https://va.vercel-scripts.com${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
-      "style-src 'self' 'unsafe-inline'",
-      "font-src 'self' https://fonts.gstatic.com",
+      `style-src 'self' 'nonce-${nonce}' 'unsafe-inline'`,
+      "font-src 'self' https://fonts.gstatic.com https://fonts.googleapis.com",
       "img-src 'self' data: blob:",
       "connect-src 'self' https://*.stripe.com https://*.sentry.io https://*.vercel-insights.com https://*.vercel-analytics.com",
       "frame-ancestors 'none'",

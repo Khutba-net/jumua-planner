@@ -3,6 +3,7 @@ import { query, cuid, toJSON } from "@/lib/db";
 import { getUserId, AuthError } from "@/lib/auth";
 import { sermonCreateSchema, parseBody } from "@/lib/validations";
 import { getOrgContext } from "@/lib/org-context";
+import { logger } from "@/lib/logger";
 
 export const dynamic = "force-dynamic";
 
@@ -47,7 +48,7 @@ export async function GET(req: NextRequest) {
     const sermons = await query(sql, params);
     return NextResponse.json(toJSON(sermons));
   } catch (err) {
-    console.error("Failed to load sermons", err);
+    logger.error("Failed to load sermons", { error: err instanceof Error ? err.message : String(err) });
     return NextResponse.json({ error: "Failed to load sermons" }, { status: 500 });
   }
 }
@@ -126,7 +127,7 @@ export async function POST(req: NextRequest) {
         }
       }
     } catch (err) {
-      console.error("Auto-allocate failed, creating without theme", err);
+      logger.warn("Auto-allocate failed, creating without theme", { error: err instanceof Error ? err.message : String(err) });
     }
   }
 
@@ -150,7 +151,7 @@ export async function POST(req: NextRequest) {
       ]
     );
   } catch (err) {
-    console.error("Failed to create sermon", err);
+    logger.error("Failed to create sermon", { error: err instanceof Error ? err.message : String(err) });
     return NextResponse.json({ error: "Failed to create sermon" }, { status: 500 });
   }
 

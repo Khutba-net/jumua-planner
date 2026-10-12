@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getUserId } from "@/lib/auth";
 import { queryOne } from "@/lib/db";
+import { logger } from "@/lib/logger";
 import { stripe, getOrCreateCustomer, getOrCreateOrgCustomer, PLANS, PlanId, BillingInterval } from "@/lib/stripe";
 import { getOrgContext } from "@/lib/org-context";
 
@@ -11,6 +12,9 @@ export async function POST(req: NextRequest) {
 
     if (!plan || !(plan in PLANS)) {
       return NextResponse.json({ error: "Invalid plan" }, { status: 400 });
+    }
+    if (plan === "institution") {
+      return NextResponse.json({ error: "Institution plans require custom billing — contact support@khutba.net" }, { status: 400 });
     }
 
     const planId = plan as PlanId;
@@ -78,8 +82,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ url: session.url });
   } catch (e) {
-    console.error("[Checkout Error]", e);
-    const msg = e instanceof Error ? e.message : "Unknown error";
-    return NextResponse.json({ error: msg }, { status: 500 });
+    logger.error("Checkout failed", { error: e instanceof Error ? e.message : String(e) });
+    return NextResponse.json({ error: "Checkout failed" }, { status: 500 });
   }
 }

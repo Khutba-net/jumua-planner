@@ -19,7 +19,7 @@ export async function GET() {
   const settings = await queryOne("SELECT * FROM user_settings WHERE user_id = $1", [userId]);
   const themes = await query("SELECT * FROM themes WHERE owner_id = $1", [userId]);
   const subTopics = await query("SELECT st.* FROM sub_topics st JOIN themes t ON st.theme_id = t.id WHERE t.owner_id = $1", [userId]);
-  const sermons = await query("SELECT * FROM sermons WHERE author_id = $1", [userId]);
+  const sermons = await query("SELECT * FROM sermons WHERE author_id = $1 ORDER BY created_at DESC LIMIT 5000", [userId]);
   const sermonIds = sermons.map((s) => s.id as string);
 
   let references: unknown[] = [];
