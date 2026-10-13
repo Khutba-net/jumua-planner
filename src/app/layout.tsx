@@ -18,7 +18,7 @@ const notoArabic = Noto_Naskh_Arabic({
 
 export const metadata: Metadata = {
   title: {
-    default: "Khutba — Plan a Year of Khutbahs That Hold Together",
+    default: "Khutba - Plan a Year of Khutbahs That Hold Together",
     template: "%s | Khutba",
   },
   description: "Khutba is a planning and scheduling platform for Friday khatibs, mosques, and Islamic institutions. Build a coherent annual khutbah plan, assign khatibs, and manage multiple mosques from one place.",
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   authors: [{ name: "Khutba" }],
   creator: "Khutba",
   openGraph: {
-    title: "Khutba — Plan a Year of Khutbahs That Hold Together",
+    title: "Khutba - Plan a Year of Khutbahs That Hold Together",
     description: "A planning and scheduling platform for Friday khatibs, mosques, and Islamic institutions.",
     url: "https://khutba.net",
     siteName: "Khutba",
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Khutba — Plan a Year of Khutbahs That Hold Together",
+    title: "Khutba - Plan a Year of Khutbahs That Hold Together",
     description: "A planning and scheduling platform for Friday khatibs, mosques, and Islamic institutions.",
   },
   icons: {
