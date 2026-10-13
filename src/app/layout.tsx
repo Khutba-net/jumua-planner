@@ -40,7 +40,10 @@ export const metadata: Metadata = {
     description: "A planning and scheduling platform for Friday khatibs, mosques, and Islamic institutions.",
   },
   icons: {
-    icon: "/logo.svg",
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/logo.svg", type: "image/svg+xml" },
+    ],
     apple: "/logo.svg",
   },
   alternates: {
