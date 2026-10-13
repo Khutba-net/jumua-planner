@@ -64,7 +64,7 @@ export async function POST(req: NextRequest) {
         {
           price_data: {
             currency: "cad",
-            product_data: { name: planConfig.name, tax_code: "txcd_10103001" },
+            product_data: { name: planConfig.name },
             unit_amount: unitAmount,
             recurring: { interval: interval === "yearly" ? "year" : "month" },
           },
