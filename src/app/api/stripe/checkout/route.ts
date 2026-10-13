@@ -83,6 +83,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ url: session.url });
   } catch (e) {
     logger.error("Checkout failed", { error: e instanceof Error ? e.message : String(e) });
-    return NextResponse.json({ error: "Checkout failed" }, { status: 500 });
+    return NextResponse.json({ error: "Checkout failed", detail: e instanceof Error ? e.message : String(e) }, { status: 500 });
   }
 }
