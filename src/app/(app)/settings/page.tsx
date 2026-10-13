@@ -324,23 +324,44 @@ export default function SettingsPage() {
     if (sidebarName) sidebarName.textContent = userName;
   }
 
-  async function handleDeleteAccount() {
-    const typed = prompt(isAr
-      ? "هل أنت متأكد؟ سيتم حذف جميع بياناتك نهائياً.\n\nاكتب DELETE للتأكيد:"
-      : "Are you sure? All your data will be permanently deleted.\n\nType DELETE to confirm:"
-    );
+  async function handleDeleteAccount(scope: "all" | "personal" | "org") {
+    const messages: Record<string, { en: string; ar: string }> = {
+      all: {
+        en: "Are you sure? ALL your data (personal + organization) will be permanently deleted.\n\nType DELETE to confirm:",
+        ar: "هل أنت متأكد؟ سيتم حذف جميع بياناتك (الشخصية والمؤسسة) نهائياً.\n\nاكتب DELETE للتأكيد:",
+      },
+      personal: {
+        en: "Are you sure? Your personal data (sermons, themes, individual subscription) will be deleted. Your organization membership will remain.\n\nType DELETE to confirm:",
+        ar: "هل أنت متأكد؟ سيتم حذف بياناتك الشخصية (الخطب، المواضيع، الاشتراك الفردي). ستبقى عضويتك في المؤسسة.\n\nاكتب DELETE للتأكيد:",
+      },
+      org: {
+        en: `Are you sure? The organization "${orgContext?.orgName}" and all its data will be permanently deleted. Your personal account will remain.\n\nType DELETE to confirm:`,
+        ar: `هل أنت متأكد؟ سيتم حذف المؤسسة "${orgContext?.orgName}" وجميع بياناتها نهائياً. سيبقى حسابك الشخصي.\n\nاكتب DELETE للتأكيد:`,
+      },
+    };
+    const typed = prompt(isAr ? messages[scope].ar : messages[scope].en);
     if (typed !== "DELETE") {
       if (typed !== null) showToast(isAr ? "اكتب DELETE للتأكيد" : "Type DELETE to confirm", "error");
       return;
     }
     setDeleting(true);
     try {
-      const res = await fetch("/api/auth/delete-account", { method: "DELETE" });
+      const body: Record<string, string> = { scope };
+      if (scope === "org" && orgContext) body.orgId = orgContext.orgId;
+      const res = await fetch("/api/auth/delete-account", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
       const data = await res.json();
-      if (!res.ok) { showToast(data.error || (isAr ? "فشل حذف الحساب" : "Failed to delete account"), "error"); setDeleting(false); return; }
-      router.push("/");
+      if (!res.ok) { showToast(data.error || (isAr ? "فشل الحذف" : "Delete failed"), "error"); setDeleting(false); return; }
+      if (scope === "all") {
+        router.push("/");
+      } else {
+        window.location.href = data.redirect || "/settings?tab=account";
+      }
     } catch {
-      showToast(isAr ? "فشل حذف الحساب" : "Failed to delete account", "error");
+      showToast(isAr ? "فشل الحذف" : "Delete failed", "error");
       setDeleting(false);
     }
   }
@@ -1082,8 +1103,77 @@ export default function SettingsPage() {
 
               <div className="border-t border-line pt-6">
                 <p className="text-[10px] font-bold text-red-600 tracking-[1.5px] uppercase mb-2">{t("settings.dangerZone")}</p>
-                <p className="text-xs text-mute mb-3">{t("settings.deleteAccountDesc")}</p>
-                <button onClick={handleDeleteAccount} disabled={deleting} className="px-5 py-2 border border-red-300 bg-white text-red-600 text-sm font-medium hover:bg-red-50 transition-colors disabled:opacity-50">{deleting ? t("settings.deleting") : t("settings.deleteAccount")}</button>
+
+                {myOrgs.length > 0 && isOrgAdmin && orgContext ? (
+                  <div className="space-y-4">
+                    <div className="p-4 border border-red-200 bg-red-50/50">
+                      <p className="text-sm font-medium text-red-700 mb-1">
+                        {isAr ? `حذف المؤسسة: ${orgContext.orgName}` : `Delete organization: ${orgContext.orgName}`}
+                      </p>
+                      <p className="text-xs text-mute mb-3">
+                        {isAr ? "سيتم حذف المؤسسة وجميع بياناتها. سيبقى حسابك الشخصي." : "Deletes this organization and all its data. Your personal account will remain."}
+                      </p>
+                      <button onClick={() => handleDeleteAccount("org")} disabled={deleting} className="px-5 py-2 border border-red-300 bg-white text-red-600 text-sm font-medium hover:bg-red-50 transition-colors disabled:opacity-50">
+                        {deleting ? t("settings.deleting") : (isAr ? "حذف المؤسسة" : "Delete Organization")}
+                      </button>
+                    </div>
+
+                    <div className="p-4 border border-red-200 bg-red-50/50">
+                      <p className="text-sm font-medium text-red-700 mb-1">
+                        {isAr ? "حذف الحساب الشخصي" : "Delete personal account"}
+                      </p>
+                      <p className="text-xs text-mute mb-3">
+                        {isAr ? "سيتم حذف بياناتك الشخصية (الخطب، المواضيع، الاشتراك الفردي). ستبقى عضويتك في المؤسسة." : "Deletes your personal data (sermons, themes, individual subscription). Your organization membership will remain."}
+                      </p>
+                      <button onClick={() => handleDeleteAccount("personal")} disabled={deleting} className="px-5 py-2 border border-red-300 bg-white text-red-600 text-sm font-medium hover:bg-red-50 transition-colors disabled:opacity-50">
+                        {deleting ? t("settings.deleting") : (isAr ? "حذف الحساب الشخصي" : "Delete Personal Account")}
+                      </button>
+                    </div>
+
+                    <div className="p-4 border border-red-300 bg-red-50">
+                      <p className="text-sm font-medium text-red-700 mb-1">
+                        {isAr ? "حذف كل شيء" : "Delete everything"}
+                      </p>
+                      <p className="text-xs text-mute mb-3">
+                        {isAr ? "سيتم حذف حسابك بالكامل وجميع بياناتك الشخصية والمؤسسة نهائياً. لا يمكن التراجع." : "Permanently deletes your entire account, all personal data, and organization data. Cannot be undone."}
+                      </p>
+                      <button onClick={() => handleDeleteAccount("all")} disabled={deleting} className="px-5 py-2 border border-red-400 bg-red-600 text-white text-sm font-medium hover:bg-red-700 transition-colors disabled:opacity-50">
+                        {deleting ? t("settings.deleting") : (isAr ? "حذف كل شيء نهائياً" : "Delete Everything")}
+                      </button>
+                    </div>
+                  </div>
+                ) : myOrgs.length > 0 ? (
+                  <div className="space-y-4">
+                    <div className="p-4 border border-red-200 bg-red-50/50">
+                      <p className="text-sm font-medium text-red-700 mb-1">
+                        {isAr ? "حذف الحساب الشخصي" : "Delete personal account"}
+                      </p>
+                      <p className="text-xs text-mute mb-3">
+                        {isAr ? "سيتم حذف بياناتك الشخصية. ستبقى عضويتك في المؤسسة." : "Deletes your personal data. Your organization membership will remain."}
+                      </p>
+                      <button onClick={() => handleDeleteAccount("personal")} disabled={deleting} className="px-5 py-2 border border-red-300 bg-white text-red-600 text-sm font-medium hover:bg-red-50 transition-colors disabled:opacity-50">
+                        {deleting ? t("settings.deleting") : (isAr ? "حذف الحساب الشخصي" : "Delete Personal Account")}
+                      </button>
+                    </div>
+
+                    <div className="p-4 border border-red-300 bg-red-50">
+                      <p className="text-sm font-medium text-red-700 mb-1">
+                        {isAr ? "حذف كل شيء" : "Delete everything"}
+                      </p>
+                      <p className="text-xs text-mute mb-3">
+                        {isAr ? "سيتم حذف حسابك بالكامل نهائياً. لا يمكن التراجع." : "Permanently deletes your entire account and all data. Cannot be undone."}
+                      </p>
+                      <button onClick={() => handleDeleteAccount("all")} disabled={deleting} className="px-5 py-2 border border-red-400 bg-red-600 text-white text-sm font-medium hover:bg-red-700 transition-colors disabled:opacity-50">
+                        {deleting ? t("settings.deleting") : (isAr ? "حذف كل شيء نهائياً" : "Delete Everything")}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <p className="text-xs text-mute mb-3">{t("settings.deleteAccountDesc")}</p>
+                    <button onClick={() => handleDeleteAccount("all")} disabled={deleting} className="px-5 py-2 border border-red-300 bg-white text-red-600 text-sm font-medium hover:bg-red-50 transition-colors disabled:opacity-50">{deleting ? t("settings.deleting") : t("settings.deleteAccount")}</button>
+                  </>
+                )}
               </div>
             </div>
           </div>
