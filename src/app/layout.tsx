@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   },
   description: "Khutba is a planning and scheduling platform for Friday khatibs, mosques, and Islamic institutions. Build a coherent annual khutbah plan, assign khatibs, and manage multiple mosques from one place.",
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://khutba.net"),
-  keywords: ["khutbah", "khutba", "Friday sermon", "mosque management", "khatib", "Islamic", "sermon planner", "jumua"],
+  keywords: ["khutbah", "khutba", "khutba planner", "Friday sermon", "Friday sermon planner", "mosque management", "khatib", "khatib scheduling", "Islamic", "sermon planner", "jumua", "jummah", "khutba app", "mosque khutba", "annual khutba plan", "خطبة", "خطيب", "جمعة"],
   authors: [{ name: "Khutba" }],
   creator: "Khutba",
   openGraph: {
@@ -45,6 +45,10 @@ export const metadata: Metadata = {
   },
   alternates: {
     canonical: "https://khutba.net",
+    languages: {
+      "en": "https://khutba.net",
+      "ar": "https://khutba.net",
+    },
   },
 };
 
@@ -76,11 +80,61 @@ export default async function RootLayout({
               description: "A planning and scheduling platform for Friday khatibs, mosques, and Islamic institutions.",
               offers: {
                 "@type": "AggregateOffer",
-                priceCurrency: "USD",
+                priceCurrency: "CAD",
                 lowPrice: "10",
                 highPrice: "50",
                 offerCount: "3",
               },
+            }),
+          }}
+        />
+        <script
+          nonce={nonce}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              mainEntity: [
+                {
+                  "@type": "Question",
+                  name: "What is Khutba?",
+                  acceptedAnswer: {
+                    "@type": "Answer",
+                    text: "Khutba is a planning and scheduling platform for Friday khatibs, mosques, and Islamic institutions. It helps you build a coherent annual khutbah plan, assign khatibs to Fridays, and manage multiple mosques from one place.",
+                  },
+                },
+                {
+                  "@type": "Question",
+                  name: "How much does Khutba cost?",
+                  acceptedAnswer: {
+                    "@type": "Answer",
+                    text: "Khutba offers an Individual plan at $10/month for solo khatibs, and an Organization plan at $50/month for mosques with multiple khatibs. Both plans include a 14-day free trial.",
+                  },
+                },
+                {
+                  "@type": "Question",
+                  name: "Can I plan khutbahs in Arabic and English?",
+                  acceptedAnswer: {
+                    "@type": "Answer",
+                    text: "Yes, Khutba supports both Arabic and English for sermon planning, with a bilingual editor for writing khutbahs in either language.",
+                  },
+                },
+              ],
+            }),
+          }}
+        />
+        <script
+          nonce={nonce}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Organization",
+              name: "Khutba",
+              url: "https://khutba.net",
+              logo: "https://khutba.net/logo.svg",
+              sameAs: [],
             }),
           }}
         />
