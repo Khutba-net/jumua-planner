@@ -148,7 +148,7 @@ const t = {
     privacy: "Privacy",
     terms: "Terms",
     contact: "Contact",
-    developedBy: "Developed by Zulker Nyne",
+    developedBy: "Developed by ZulkerNyne",
   },
   ar: {
     navPlan: "الخطة",
@@ -291,7 +291,7 @@ const t = {
     privacy: "الخصوصية",
     terms: "الشروط",
     contact: "تواصل معنا",
-    developedBy: "طوّره زلكر نين",
+    developedBy: "طوّر من قِبَل: ذوالقرنين",
   },
 } as const satisfies Record<string, Record<string, ReactNode>>;
 
