@@ -19,7 +19,7 @@ A production SaaS platform for mosque sermon (khutbah) planning — helping imam
 
 | Layer | Technology |
 |-------|-----------|
-| Framework | Next.js 15 (App Router, standalone output) |
+| Framework | Next.js 16 (App Router, standalone output outside Vercel) |
 | Language | TypeScript |
 | Database | PostgreSQL (Neon serverless) |
 | Auth | Session-based with email verification, password reset, RBAC |
@@ -36,7 +36,7 @@ A production SaaS platform for mosque sermon (khutbah) planning — helping imam
 - **17,000+ lines** of production TypeScript
 - **56 API endpoints** across auth, sermons, scheduling, org management, billing
 - **23 pages** with full bilingual support
-- **14 database tables** with 22 optimized indexes
+- **15 database tables** with 22+ indexes
 - **Versioned migration system** with transaction-wrapped rollouts
 
 ## Quick Start
@@ -56,7 +56,22 @@ npm run migrate
 npm run dev
 ```
 
-Open [http://localhost:3100](http://localhost:3100) — click **Try Demo** on the login page to explore with a pre-configured account.
+Open [http://localhost:3100](http://localhost:3100). For demo data, set `ALLOW_SEED=1` locally and open `/api/seed`.
+
+## Documentation
+
+| Doc | What's in it |
+|-----|--------------|
+| [Design doc](docs/design-doc.md) | Problem, goals, design, alternatives, open questions |
+| [Architecture](docs/architecture.md) | System diagram, request flow, code layout, scaling |
+| [Data model](docs/data-model.md) | Tables, ER diagram, migrations |
+| [API reference](docs/api.md) | Every endpoint, auth and conventions |
+| [Security](docs/security.md) | Threat model, mitigations, known gaps |
+| [Runbook](docs/runbook.md) | Incident response, rollback, routine ops |
+| [ADRs](docs/adr/) | Architecture decision records |
+| [Postmortems](docs/postmortems/) | Incident write-ups |
+| [Contributing](CONTRIBUTING.md) | Setup, conventions, migrations, testing |
+| [Changelog](CHANGELOG.md) | Release history |
 
 ## Docker
 
