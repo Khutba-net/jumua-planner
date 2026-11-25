@@ -1,6 +1,6 @@
 # API Reference
 
-All endpoints live under `/api`, accept and return JSON, and are implemented in `src/app/api/**/route.ts`. 49 route files, about 56 method handlers.
+All endpoints live under `/api`, accept and return JSON, and are implemented in `src/app/api/**/route.ts`. 49 route files, 78 method handlers.
 
 ## Conventions
 
@@ -8,7 +8,15 @@ All endpoints live under `/api`, accept and return JSON, and are implemented in 
 - **Subscription:** most signed-in routes also require an active subscription or trial → `403` with a paywall error (`SubscriptionError`).
 - **Org routes:** use the active org from the context cookie; wrong role → `403`.
 - **CSRF:** mutating requests must send an `Origin` matching the host → otherwise `403 Forbidden`.
-- **Rate limits:** 200 req/min per IP globally; login 5/min per IP and 10/hour per email; checkout has its own window → `429`.
+- **Rate limits** (→ `429`): global 200 req/min per IP and Stripe checkout 3 per window per IP, both in `src/middleware.ts`. Auth routes add their own:
+
+  | Route | Limit |
+  |---|---|
+  | `login` | 5/min per IP and 10/hour per email |
+  | `signup`, `forgot-password` | 3/min per IP |
+  | `resend-verification` | 2/min per IP |
+  | `change-password`, `reset-password` | 5/min per IP |
+  | `verify-email` | 10/min per IP |
 - **Errors:** `{"error": "<message>"}` with a matching HTTP status (`handleApiError`).
 - **Validation:** request bodies are checked with zod (`src/lib/validations.ts`) → `400` on failure.
 

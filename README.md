@@ -12,7 +12,7 @@ A production SaaS platform for mosque sermon (khutbah) planning — helping imam
 - **Sermon Approval Pipeline** — Submit, review, approve/revise workflow with email notifications
 - **Bilingual (EN/AR)** — 1,170+ i18n keys across English and Arabic with RTL support
 - **Offline PWA** — Service worker with offline fallback for uninterrupted access
-- **Email Notifications** — 8 transactional email templates (verification, password reset, invitation, reminders, assignments, approvals)
+- **Email Notifications** — 11 transactional email templates (verification, password reset, invitation, reminders, assignments, approvals)
 - **Stripe Billing** — Subscription plans (Personal / Team / Institution) with 14-day trial
 
 ## Tech Stack
@@ -28,15 +28,15 @@ A production SaaS platform for mosque sermon (khutbah) planning — helping imam
 | Monitoring | Sentry (client + server + edge) |
 | Rate Limiting | Upstash Redis (with in-memory fallback) |
 | Analytics | Vercel Analytics |
-| Deployment | Vercel + Docker |
+| Deployment | Vercel (Docker image kept as a fallback) |
 | Styling | Tailwind CSS |
 
 ## Project Stats
 
 - **17,000+ lines** of production TypeScript
-- **56 API endpoints** across auth, sermons, scheduling, org management, billing
-- **23 pages** with full bilingual support
-- **15 database tables** with 22+ indexes
+- **49 API route files (78 method handlers)** across auth, sermons, scheduling, org management, billing
+- **24 pages** with full bilingual support
+- **16 database tables** with 22+ indexes
 - **Versioned migration system** with transaction-wrapped rollouts
 
 ## Quick Start
@@ -53,7 +53,7 @@ cp .env.example .env
 npm run migrate
 
 # Start development server
-npm run dev
+npm run dev -- --port 3100
 ```
 
 Open [http://localhost:3100](http://localhost:3100). For demo data, set `ALLOW_SEED=1` locally and open `/api/seed`.
@@ -62,6 +62,7 @@ Open [http://localhost:3100](http://localhost:3100). For demo data, set `ALLOW_S
 
 | Doc | What's in it |
 |-----|--------------|
+| [Onboarding](docs/onboarding.md) | Start here: setup, reading order, glossary, first-week tasks |
 | [Design doc](docs/design-doc.md) | Problem, goals, design, alternatives, open questions |
 | [Architecture](docs/architecture.md) | System diagram, request flow, code layout, scaling |
 | [Data model](docs/data-model.md) | Tables, ER diagram, migrations |
@@ -98,13 +99,13 @@ src/
         mosques/    # Multi-mosque management (institutions)
         schedule/   # Per-mosque scheduling
     auth/           # Login, signup, verification, password reset
-    api/            # 56 RESTful API endpoints
+    api/            # 49 route files
   lib/
     db.ts           # PostgreSQL connection pool + migrations
-    email.ts        # Resend email service (8 templates)
+    email.ts        # Resend email service (11 senders)
     logger.ts       # Structured JSON logging
     rate-limit.ts   # Upstash Redis + in-memory fallback
-  i18n/             # EN/AR translation keys
+    i18n.tsx        # EN/AR dictionary + RTL
 migrations/         # Versioned SQL migration files
 ```
 

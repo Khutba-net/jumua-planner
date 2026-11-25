@@ -6,7 +6,7 @@
 npm install
 cp .env.example .env     # fill in Neon, Resend, Stripe (test keys), Upstash, Sentry
 npm run migrate
-npm run dev              # http://localhost:3100
+npm run dev -- --port 3100   # links in emails default to :3100
 ```
 
 Optional demo data: set `ALLOW_SEED=1` locally and open `/api/seed` (refused in production).

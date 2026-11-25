@@ -5,7 +5,7 @@
 | **Status** | Implemented (live at khutba.net) |
 | **Author** | MD Zulker Nyne |
 | **Last updated** | 2026-11-23 |
-| **Related** | [architecture.md](architecture.md), [data-model.md](data-model.md), [security.md](security.md), [adr/](adr/) |
+| **Related** | [onboarding.md](onboarding.md), [architecture.md](architecture.md), [data-model.md](data-model.md), [security.md](security.md), [adr/](adr/) |
 
 ## 1. Context and problem
 
@@ -105,3 +105,5 @@ There is no automated test suite yet. Testing has been manual plus Sentry in pro
 - Should tenant isolation move to Postgres row-level security?
 - Should emails and bulk notifications move to a background queue?
 - Is "next Friday" correct for mosques far from UTC? (Computed server-side today.)
+- When should `src/middleware.ts` be renamed to `proxy.ts` (deprecated in Next 16)? See [architecture.md](architecture.md#request-flow-signed-in-api-call).
+- Should the unused `prisma/`, `Dockerfile` and `start.sh` be deleted?

@@ -29,6 +29,8 @@ Everything runs as one Next.js 16 app deployed to Vercel serverless functions. T
 7. Queries go through `query` / `queryOne` / `withTransaction` (`src/lib/db.ts`) with parameterised SQL.
 8. Errors become JSON via `handleApiError()` (`src/lib/api-utils.ts`) and are reported to Sentry.
 
+> **Next 16 note:** the `middleware.ts` file convention is deprecated in Next 16 and renamed to `proxy.ts` (see `node_modules/next/dist/docs/01-app/02-guides/upgrading/version-16.md`). It still works. Renaming moves it from the edge runtime to the Node runtime, so test the Upstash rate limiter and CSP nonce after the rename. Tracked as an open item in the design doc.
+
 ## Code layout
 
 ```
@@ -39,7 +41,7 @@ src/
     (app)/              signed-in pages: dashboard, sermons, themes (annual plan),
                         calendar, resources, settings, admin, org/*
     auth/               login, signup, verify-email, forgot/reset password
-    api/                49 route files (~56 method handlers)
+    api/                49 route files (78 method handlers)
   components/           RichEditor (TipTap)
   lib/
     db.ts               pg pool (max 5), query helpers, scrypt hashing, transactions

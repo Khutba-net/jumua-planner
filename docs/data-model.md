@@ -1,6 +1,6 @@
 # Data Model
 
-Postgres, 15 tables. Source of truth: `migrations/001_baseline.sql` … `008_multi_org.sql`.
+Postgres, 16 application tables plus the `_migrations` bookkeeping table. Source of truth: `migrations/001_baseline.sql` … `008_multi_org.sql`.
 
 ```mermaid
 erDiagram
@@ -63,4 +63,4 @@ erDiagram
 
 ## Legacy
 
-`prisma/` and `jumua.db*` are from the SQLite era (before 2026-08-20) and are unused.
+`prisma/` (schema and two migrations) and local `jumua.db*` files (gitignored) are from the SQLite era before 2026-08-20. Nothing imports them; do not add Prisma migrations. `Dockerfile` and `start.sh` (which still creates `/app/data` for the SQLite file) are from the Railway era (ADR 0005); the Docker image still builds via `output: "standalone"` but is not the production path.

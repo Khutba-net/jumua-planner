@@ -40,6 +40,7 @@ Browser ↔ Next.js (middleware) ↔ Postgres; Stripe → webhook; Vercel Cron �
 - [ ] Rate limits fall back to per-instance memory if Redis is down.
 - [ ] No automated security tests; add tests that a member of org A cannot read org B.
 - [ ] Secret rotation procedure is manual (see runbook).
+- [ ] Signup and password-reset limits are per IP only; add per-email limits like login has.
 
 ## Hardening history
 
