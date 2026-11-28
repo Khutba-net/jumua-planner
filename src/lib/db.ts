@@ -8,9 +8,12 @@ const pool = new Pool({
   ssl: process.env.NODE_ENV === "production" ? { rejectUnauthorized: true } : undefined,
   max: 5,
   connectionTimeoutMillis: 5000,
-  idleTimeoutMillis: 30000,
+  idleTimeoutMillis: 10000,
   statement_timeout: 30000,
+  allowExitOnIdle: true,
 });
+
+pool.on("error", () => {});
 
 let initialized = false;
 
